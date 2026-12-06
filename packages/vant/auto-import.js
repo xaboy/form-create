@@ -19,6 +19,7 @@ import {
     Stepper,
     Switch,
     TimePicker,
+    PickerGroup,
     Uploader
 } from 'vant';
 
@@ -44,6 +45,7 @@ export default function install(formCreate) {
         app.component(Stepper.name) || app.use(Stepper);
         app.component(Switch.name) || app.use(Switch);
         app.component(TimePicker.name) || app.use(TimePicker);
+        app.component(PickerGroup.name) || app.use(PickerGroup);
         app.component(Uploader.name) || app.use(Uploader);
     });
 

@@ -362,5 +362,16 @@ export default function mock() {
                 columnsType: ['minute']
             },
         },
+        {
+            type: 'timePicker',
+            title: '时间区间',
+            field: 'time5',
+            value: '',
+            props: {
+                title: '时间区间',
+                isRange: true,
+                clearable: true,
+            },
+        },
     ];
 }
