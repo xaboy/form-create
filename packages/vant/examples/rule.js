@@ -160,6 +160,62 @@ export default function mock() {
             },
         },
         {
+            type: 'cascader',
+            title: '多级多选',
+            field: 'Cascader2',
+            value: ['330100', '320100'],
+            props: {
+                multiple: true,
+                clearable: true,
+                options: [
+                    {
+                        text: '浙江省',
+                        value: '330000',
+                        children: [
+                            {text: '杭州市', value: '330100'},
+                            {text: '宁波市', value: '330200'},
+                        ],
+                    },
+                    {
+                        text: '江苏省',
+                        value: '320000',
+                        children: [
+                            {text: '南京市', value: '320100'},
+                            {text: '苏州市', value: '320500'},
+                        ],
+                    },
+                ],
+                placeholder: '请选择',
+            },
+        },
+        {
+            type: 'cascader',
+            title: '任意层级',
+            field: 'Cascader3',
+            value: '330000',
+            props: {
+                checkStrictly: true,
+                clearable: true,
+                multiple: true,
+                options: [
+                    {
+                        text: '浙江省',
+                        value: '330000',
+                        children: [
+                            {text: '杭州市', value: '330100'},
+                            {text: '宁波市', value: '330200'},
+                        ],
+                    },
+                    {
+                        text: '江苏省',
+                        value: '320000',
+                        children: [{text: '南京市', value: '320100'}],
+                    },
+                ],
+                placeholder: '请选择',
+            },
+        },
+        {
             type: 'checkbox',
             title: '多选框',
             field: 'checkbox',
