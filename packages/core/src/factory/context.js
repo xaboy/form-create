@@ -190,10 +190,16 @@ extend(RuleContext.prototype, {
         this.watch.forEach(un => un());
         this.watch = [];
         Object.keys(this.refRule).forEach(key => {
-            if (key.indexOf('__$') !== 0) {
-                delete this.refRule[key];
+            if (key.indexOf('__$') === 0) {
+                const ref = this.refRule[key];
+                // computed 的求值函数闭包握着 handler，规则本身又被外部长期持有。
+                // 只摘引用不断开 effect，销毁后的表单仍会被规则上的依赖挂住。
+                if (ref && ref.effect && typeof ref.effect.stop === 'function') {
+                    ref.effect.stop();
+                }
             }
-        })
+            delete this.refRule[key];
+        });
     },
     unlink() {
         this.linkOn.forEach(un => un());
@@ -221,8 +227,13 @@ extend(RuleContext.prototype, {
             cacheConfig: null,
             none: false,
             handlers: null,
-            //rule.__fc__ 是不可配置的强引用，ctx 往往比表单活得更久，
-            //这里必须主动释放 DOM，否则已卸载的节点会一直被规则树持有
+            // __fc__ 不可配置，不能删。ctx 会随规则留下来，复用时靠 update() 重新绑上。
+            // 因此必须把指向表单实例的引用摘掉，否则已卸载的组件树会一直挂在规则上。
+            $handle: null,
+            $render: null,
+            $api: null,
+            vm: null,
+            vNode: null,
             el: undefined,
             exportEl: undefined,
         })
@@ -265,7 +276,11 @@ extend(RuleContext.prototype, {
             updated: false,
             cacheValue: this.rule.value
         });
-        !init && this.unwatch();
+        if (!init) {
+            // delete 时为了放开校验闭包把 prop 清空了，复用这条规则要按初次创建的方式补回来
+            this.prop = {...this.rule};
+            this.unwatch();
+        }
         this.watchTo();
         this.link();
         this.updateType();

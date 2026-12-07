@@ -642,6 +642,10 @@ export default function useContext(Handler) {
             ctx.delete();
             this.effect(ctx, 'deleted');
             this.targetHook(ctx, 'deleted');
+            // 校验包装函数和 hook 都在 prop 上，deleted 回调要先读到 hook。
+            // 回调结束后再丢掉，避免包装函数通过闭包继续握住已销毁的表单。
+            ctx.prop = {};
+            ctx.payload = {};
             input && !this.fieldCtx[field] && this.vm.emit('remove-field', field, ctx.rule, this.api);
             ctx.rule.__ctrl || this.vm.emit('remove-rule', ctx.rule, this.api);
             return ctx;
