@@ -128,7 +128,7 @@ export default defineComponent({
     },
     render() {
         const clearIcon = () => {
-            return this.$props.clearable && this.displayValue ?
+            return this.$props.clearable && !this.$props.disabled && this.displayValue ?
                 <i class="van-badge__wrapper van-icon van-icon-clear van-field__clear"
                     onClick={this.clear}></i> : undefined;
         }
