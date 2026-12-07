@@ -42,9 +42,9 @@
 ._fc-group-grip {
     flex-shrink: 0;
     color: #666;
-    font-weight: 500;
-    line-height: 1;
-    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    display: block;
 }
 
 ._fc-group-dragging {

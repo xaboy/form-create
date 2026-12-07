@@ -358,7 +358,7 @@ export default defineComponent({
                 title={sortable ? '拖动排序' : undefined}
                 onDragstart={sortable ? (e) => this.dragStart(e, index) : undefined}
                 onDragend={sortable ? this.dragEnd : undefined}>
-                {sortable ? <span class="_fc-group-grip" lang="en">⋮⋮</span> : null}
+                {sortable ? <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="_fc-group-grip" aria-hidden="true"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg> : null}
                 <span>{index + 1}</span>
             </div>;
         },
