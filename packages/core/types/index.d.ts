@@ -155,7 +155,10 @@ export interface util<MakerAttrs, OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs
 
     parser(parser: Parser): void;
 
-    parseFn(val: any): any;
+    parseFn(val: any, opt?: boolean | ParseJsonOptions): any;
+
+    /** 全局开关。true 时不还原、不执行 JSON 中的函数字符串 */
+    setSafeMode(safe: boolean): void;
 
     use(install: Install<MakerAttrs, OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs> | {
         install: Install<MakerAttrs, OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs>,
@@ -172,7 +175,8 @@ export interface util<MakerAttrs, OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs
 
     $form(): Component;
 
-    parseJson(json: string): FormRule<OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs>[];
+    /** 将 JSON 转为规则。第二参可为旧版 mode，或 `{ mode, safe }` */
+    parseJson(json: string, opt?: boolean | ParseJsonOptions): FormRule<OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs>[];
 
     toJson(rules: FormRule<OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs>[], space?: string | number): string;
 
@@ -553,11 +557,20 @@ export interface BaseMaker<OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs> {
     html: CreatorFactory<OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs>;
 }
 
+export interface ParseJsonOptions {
+    /** 兼容旧版 parseJson(json, true)，为 true 时不把普通 function 字符串还原成函数 */
+    mode?: boolean;
+    /** 为 true 时不还原、不执行 JSON 中的函数字符串 */
+    safe?: boolean;
+}
+
 export interface BaseOptions<OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs> {
     global?: {
         [key: string]: Rule<OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs>;
     };
     injectEvent?: boolean;
+    /** 为 true 时，渲染阶段不把字符串事件、公式、条件编译成可执行代码 */
+    safe?: boolean;
     preview?: boolean;
     appendValue?: boolean;
     ignoreHiddenFields?: boolean;
@@ -896,3 +909,9 @@ export interface LoadDataEffectOption {
     modify?: boolean;
     wait?: number;
 }
+
+export declare function parseJson(json: string, opt?: boolean | ParseJsonOptions): any;
+
+export declare function toJson(obj: any, space?: string | number): string;
+
+export declare function setSafeMode(safe: boolean): void;

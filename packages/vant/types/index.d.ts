@@ -7,7 +7,8 @@ import {
     Control as $Control,
     Api as $Api,
     Effect as $Effect,
-    Parser as $Parser
+    Parser as $Parser,
+    ParseJsonOptions as $ParseJsonOptions
 } from "@form-create/core";
 import {ApiAttrs, CreatorAttrs, OptionAttrs, RuleAttrs} from "./config";
 
@@ -28,3 +29,4 @@ export type Creator = $Creator<OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs>
 export type Control = $Control<OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs>
 export type Api = $Api<OptionAttrs, CreatorAttrs, RuleAttrs, ApiAttrs>
 export type Parser = $Parser
+export type ParseJsonOptions = $ParseJsonOptions

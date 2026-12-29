@@ -1,5 +1,5 @@
 import extend from '@form-create/utils/lib/extend';
-import {byCtx, condition, enumerable, getRule, invoke, parseFn, parseJson, toJson} from '../frame/util';
+import {byCtx, condition, copyRule, enumerable, formParseOpt, getRule, invoke, isSafeMode, parseFn, parseJson, toJson} from '../frame/util';
 import is, {hasProperty} from '@form-create/utils/lib/type';
 import {$set} from '@form-create/utils/lib/modify';
 import {baseRule} from '../factory/creator';
@@ -33,7 +33,7 @@ export default function useLoader(Handler) {
             });
             this.loadCtrl(rule);
             if (rule.update) {
-                rule.update = parseFn(rule.update);
+                rule.update = parseFn(rule.update, formParseOpt(this.options));
             }
             return rule;
         },
@@ -45,7 +45,7 @@ export default function useLoader(Handler) {
         loadCtrl(rule) {
             rule.control && rule.control.forEach(ctrl => {
                 if (ctrl.handle) {
-                    ctrl.handle = parseFn(ctrl.handle)
+                    ctrl.handle = parseFn(ctrl.handle, formParseOpt(this.options))
                 }
             })
         },
@@ -151,7 +151,7 @@ export default function useLoader(Handler) {
                             if (isCtrl(ctx)) {
                                 return;
                             }
-                            rules[index] = _rule = _rule._clone ? _rule._clone() : parseJson(toJson(_rule));
+                            rules[index] = _rule = _rule._clone ? _rule._clone() : ((this.options.safe || isSafeMode()) ? copyRule(_rule) : parseJson(toJson(_rule)));
                             ctx = null;
                             isCopy = true;
                         }

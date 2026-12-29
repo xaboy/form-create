@@ -3,7 +3,7 @@ import toCase from '@form-create/utils/lib/tocase';
 import BaseParser from '../factory/parser';
 import {$del} from '@form-create/utils/lib/modify';
 import is, {hasProperty} from '@form-create/utils/lib/type';
-import {condition, convertFieldToConditions, deepGet, invoke} from '../frame/util';
+import {condition, convertFieldToConditions, deepGet, invoke, isSafeMode} from '../frame/util';
 import {computed, nextTick, toRef, watch} from 'vue';
 import {attrs} from '../frame/attrs';
 import {deepSet} from '@form-create/utils';
@@ -11,6 +11,13 @@ import toArray from '@form-create/utils/lib/toarray';
 
 const noneKey = ['field', 'value', 'vm', 'template', 'name', 'config', 'control', 'inject', 'sync', 'payload', 'optionsTo', 'update', 'slotUpdate', 'computed', 'component', 'cache'];
 const oldValueTag = Symbol('oldValue');
+
+function compileFn(args, body, safe) {
+    if (safe || isSafeMode()) {
+        return () => undefined;
+    }
+    return new Function(...args, body);
+}
 
 export default function useContext(Handler) {
     extend(Handler.prototype, {
@@ -459,7 +466,7 @@ export default function useContext(Handler) {
                         } else if (is.Function(one.handler)) {
                             flag = invoke(() => one.handler(this.api, ctx.rule));
                         } else {
-                            flag = invoke(() => (new Function('$condition', '$variableVal', '$val', '$form', '$scope', '$group', '$rule', `with($form){with($scope){with(this){with($group){ return $condition['${one.condition}'](${one.variable ? '$variableVal' : field}, ${compare ? compare : '$val'}); }}}}`)).call(this.api.form, condition, variableVal, one.value, this.api.top.form, this.api.top === this.api.scope ? {} : this.api.scope.form, group ? (this.subRuleData[group.id] || {}) : {}, ctx.rule));
+                            flag = invoke(() => compileFn(['$condition', '$variableVal', '$val', '$form', '$scope', '$group', '$rule'], `with($form){with($scope){with(this){with($group){ return $condition['${one.condition}'](${one.variable ? '$variableVal' : field}, ${compare ? compare : '$val'}); }}}}`, this.options.safe).call(this.api.form, condition, variableVal, one.value, this.api.top.form, this.api.top === this.api.scope ? {} : this.api.scope.form, group ? (this.subRuleData[group.id] || {}) : {}, ctx.rule));
                         }
                         if (or && flag) {
                             return true;
@@ -499,7 +506,7 @@ export default function useContext(Handler) {
                 }
                 return obj;
             }, {})
-            return invoke(() => (new Function('$formulas', '$form', '$scope', '$group', '$rule', '$api', `with($form){with($scope){with(this){with($group){with($formulas){ return ${str} }}}}}`)).call(this.api.form, formulas, this.api.top.form, this.api.top === this.api.scope ? {} : this.api.scope.form, group ? (this.subRuleData[group.id] || {}) : {}, ctx.rule, this.api));
+            return invoke(() => compileFn(['$formulas', '$form', '$scope', '$group', '$rule', '$api'], `with($form){with($scope){with(this){with($group){with($formulas){ return ${str} }}}}}`, this.options.safe).call(this.api.form, formulas, this.api.top.form, this.api.top === this.api.scope ? {} : this.api.scope.form, group ? (this.subRuleData[group.id] || {}) : {}, ctx.rule, this.api));
         },
         updateChildren(ctx, n, o) {
             this.deferSyncValue(() => {

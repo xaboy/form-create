@@ -5,6 +5,36 @@ import is from './type';
 const PREFIX = '[[FORM-CREATE-PREFIX-';
 const SUFFIX = '-FORM-CREATE-SUFFIX]]';
 
+let safeMode = false;
+
+export function setSafeMode(safe) {
+    safeMode = !!safe;
+}
+
+export function isSafeMode() {
+    return safeMode;
+}
+
+function readParseOpt(opt) {
+    if (opt && typeof opt === 'object') {
+        return {
+            mode: !!opt.mode,
+            safe: opt.safe
+        };
+    }
+    return {
+        mode: opt,
+        safe: undefined
+    };
+}
+
+function isSafeParse(opt) {
+    if (opt && typeof opt === 'object' && (opt.safe === true || opt.safe === false)) {
+        return opt.safe;
+    }
+    return safeMode;
+}
+
 export function toJson(obj, space) {
     return JSON.stringify(deepExtend(Array.isArray(obj) ? [] : {}, obj, true), function (key, val) {
         if (val && val._isVue === true)
@@ -30,6 +60,12 @@ function makeFn(fn) {
 }
 
 export function parseFn(fn, mode) {
+    if (isSafeParse(mode)) {
+        return fn;
+    }
+    if (mode && typeof mode === 'object') {
+        mode = mode.mode;
+    }
     if (fn && is.String(fn) && fn.length > 4) {
         let v = fn.trim();
         let flag = false;
@@ -82,9 +118,13 @@ export function parseFn(fn, mode) {
     return fn;
 }
 
-export function parseJson(json, mode) {
+export function parseJson(json, opt) {
+    const parsed = readParseOpt(opt);
+    const fnOpt = (parsed.safe === true || parsed.safe === false)
+        ? {mode: parsed.mode, safe: parsed.safe}
+        : parsed.mode;
     return JSON.parse(json, function (k, v) {
         if (is.Undef(v) || !v.indexOf) return v;
-        return parseFn(v, mode);
+        return parseFn(v, fnOpt);
     });
 }

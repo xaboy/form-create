@@ -1,6 +1,6 @@
 import extend from '@form-create/utils/lib/extend';
 import is from '@form-create/utils/lib/type';
-import {invoke, parseFn} from '../frame/util';
+import {formParseOpt, invoke, parseFn} from '../frame/util';
 import toCase from '@form-create/utils/lib/tocase';
 import {upper} from '@form-create/utils/lib/toline';
 
@@ -25,7 +25,7 @@ export default function useLifecycle(Handler) {
         emitEvent(name, ...args) {
             const _fn = this.options[name] || this.options[toCase('on-' + name)];
             if (_fn) {
-                const fn = parseFn(_fn);
+                const fn = parseFn(_fn, formParseOpt(this.options));
                 is.Function(fn) && invoke(() => fn(...args));
             }
             this.bus.$emit(name, ...args);

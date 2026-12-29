@@ -13,8 +13,12 @@ dayjs.extend(customParseFormat);
 dayjs.extend(isoWeek);
 dayjs.extend(quarterOfYear);
 
-export {parseJson, parseFn, toJson} from '@form-create/utils/lib/json';
+export {parseJson, parseFn, toJson, setSafeMode, isSafeMode} from '@form-create/utils/lib/json';
 export {dayjs};
+
+export function formParseOpt(options) {
+    return options && options.safe ? {safe: true} : undefined;
+}
 
 export function enumerable(value, writable) {
     return {

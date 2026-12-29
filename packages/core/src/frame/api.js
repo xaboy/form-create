@@ -1,4 +1,4 @@
-import {byCtx, invoke, mergeRule, parseFn, toJson} from './util';
+import {byCtx, formParseOpt, invoke, mergeRule, parseFn, toJson} from './util';
 import {$set} from '@form-create/utils/lib/modify';
 import {deepCopy} from '@form-create/utils/lib/deepextend';
 import is, {hasProperty} from '@form-create/utils/lib/type';
@@ -587,7 +587,7 @@ export default function Api(h) {
                 if (typeof event === 'object') {
                     event = event.handle;
                 }
-                return parseFn(event);
+                return parseFn(event, formParseOpt(api.options));
             }
             return undefined;
         },

@@ -2,7 +2,7 @@
 
 import is from '@form-create/utils/lib/type';
 import {parseFn} from '@form-create/utils/lib/json';
-import {deepGet} from './util';
+import {deepGet, formParseOpt} from './util';
 import {toPromise} from '@form-create/utils';
 
 function getError(action, option, xhr) {
@@ -108,7 +108,7 @@ export function asyncFetch(config, _fetch, api) {
             ...config,
             onSuccess(res) {
                 let fn = (v) => v;
-                const parse = parseFn(config.parse);
+                const parse = parseFn(config.parse, formParseOpt(api && api.options));
                 if (is.Function(parse)) {
                     fn = parse;
                 } else if (parse && is.String(parse)) {
