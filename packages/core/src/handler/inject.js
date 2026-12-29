@@ -1,7 +1,7 @@
 import extend from '@form-create/utils/lib/extend';
 import is, {hasProperty} from '@form-create/utils/lib/type';
 import toLine from '@form-create/utils/lib/toline';
-import {deepGet, extractVar, invoke, parseFn, parseTemplateToTree} from '../frame/util';
+import {deepGet, extractVar, formParseOpt, invoke, parseFn, parseTemplateToTree} from '../frame/util';
 import toCase from '@form-create/utils/lib/tocase';
 
 
@@ -26,7 +26,7 @@ export default function useInject(Handler) {
             } else if (!deep && Array.isArray(fn) && fn[0] && (is.String(fn[0]) || is.Function(fn[0]))) {
                 return this.parseEventLst(rule, fn, inject, true);
             } else if (is.String(fn)) {
-                const val = parseFn(fn);
+                const val = parseFn(fn, formParseOpt(this.options));
                 if (val && fn !== val) {
                     return val.__inject ? this.parseEvent(rule, val, inject, true) : val;
                 }

@@ -1,5 +1,5 @@
 import {err} from '@form-create/utils/lib/console';
-import {byCtx, deepGet, invoke, parseFn} from './util';
+import {byCtx, deepGet, formParseOpt, invoke, parseFn} from './util';
 import is, {hasProperty} from '@form-create/utils/lib/type';
 import deepSet from '@form-create/utils/lib/deepset';
 import {deepCopy} from '@form-create/utils/lib/deepextend';
@@ -235,7 +235,7 @@ const fetch = function (fc) {
                 onSuccess(body, flag) {
                     if (check()) return;
                     let fn = (v) => flag ? v : (hasProperty(v, 'data') ? v.data : v);
-                    const parse = parseFn(_option.parse);
+                    const parse = parseFn(_option.parse, formParseOpt(fc.$handle && fc.$handle.options));
                     if (is.Function(parse)) {
                         fn = parse;
                     } else if (parse && is.String(parse)) {

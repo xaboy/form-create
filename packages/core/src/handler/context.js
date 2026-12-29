@@ -3,7 +3,7 @@ import toCase from '@form-create/utils/lib/tocase';
 import BaseParser from '../factory/parser';
 import {$del} from '@form-create/utils/lib/modify';
 import is, {hasProperty} from '@form-create/utils/lib/type';
-import {condition, deepGet, invoke, convertFieldToConditions} from '../frame/util';
+import {condition, deepGet, invoke, convertFieldToConditions, isSafeMode} from '../frame/util';
 import {computed, nextTick, toRef, watch} from 'vue';
 import {attrs} from '../frame/attrs';
 import {deepSet} from '@form-create/utils';
@@ -20,7 +20,10 @@ const computeArgs = ['$formulas', '$form', '$scope', '$group', '$rule', '$api'];
 const fnCache = new Map();
 const fnCacheLimit = 1000;
 
-function compileFn(args, body) {
+function compileFn(args, body, safe) {
+    if (safe || isSafeMode()) {
+        return () => undefined;
+    }
     const key = args.join(',') + '|' + body;
     let fn = fnCache.get(key);
     if (!fn) {
@@ -536,7 +539,7 @@ export default function useContext(Handler) {
                         } else if (is.Function(one.handler)) {
                             flag = invoke(() => one.handler(this.api, ctx.rule));
                         } else {
-                            flag = invoke(() => compileFn(conditionArgs, `with($form){with($scope){with(this){with($group){ return $condition['${one.condition}'](${one.variable ? '$variableVal' : field}, ${compare ? compare : '$val'}); }}}}`).call(this.api.form, condition, variableVal, one.value, this.api.top.form, this.api.top === this.api.scope ? {} : this.api.scope.form, group ? (this.subRuleData[group.id] || {}) : {}, ctx.rule));
+                            flag = invoke(() => compileFn(conditionArgs, `with($form){with($scope){with(this){with($group){ return $condition['${one.condition}'](${one.variable ? '$variableVal' : field}, ${compare ? compare : '$val'}); }}}}`, this.options.safe).call(this.api.form, condition, variableVal, one.value, this.api.top.form, this.api.top === this.api.scope ? {} : this.api.scope.form, group ? (this.subRuleData[group.id] || {}) : {}, ctx.rule));
                         }
                         if (or && flag) {
                             return true;
@@ -576,7 +579,7 @@ export default function useContext(Handler) {
                 }
                 return obj;
             }, {})
-            return invoke(() => compileFn(computeArgs, `with($form){with($scope){with(this){with($group){with($formulas){ return ${str} }}}}}`).call(this.api.form, formulas, this.api.top.form, this.api.top === this.api.scope ? {} : this.api.scope.form, group ? (this.subRuleData[group.id] || {}) : {}, ctx.rule, this.api), undefined);
+            return invoke(() => compileFn(computeArgs, `with($form){with($scope){with(this){with($group){with($formulas){ return ${str} }}}}}`, this.options.safe).call(this.api.form, formulas, this.api.top.form, this.api.top === this.api.scope ? {} : this.api.scope.form, group ? (this.subRuleData[group.id] || {}) : {}, ctx.rule, this.api), undefined);
         },
         updateChildren(ctx, n, o) {
             this.deferSyncValue(() => {

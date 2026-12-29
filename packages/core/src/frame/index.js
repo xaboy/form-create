@@ -5,7 +5,7 @@ import Handle from '../handler';
 import fetch from './fetch';
 import {creatorFactory, mergeRule} from '..';
 import BaseParser from '../factory/parser';
-import {copyRule, copyRules, deepGet, invoke, mergeGlobal, parseFn, parseJson, setPrototypeOf, toJson} from './util';
+import {copyRule, copyRules, deepGet, formParseOpt, invoke, mergeGlobal, parseFn, parseJson, setPrototypeOf, setSafeMode, toJson} from './util';
 import fragment from '../components/fragment';
 import is, {hasProperty} from '@form-create/utils/lib/type';
 import toCase from '@form-create/utils/lib/tocase';
@@ -490,7 +490,7 @@ export default function FormCreateFactory(config) {
             const key = split.shift();
             const option = this.options.value.globalVariable && this.options.value.globalVariable[key];
             if (option) {
-                const handle = is.Function(option) ? option : parseFn(option.handle);
+                const handle = is.Function(option) ? option : parseFn(option.handle, formParseOpt(this.options.value));
                 if (handle) {
                     let val = handle((...args) => this.$handle.api.getData(...args), this.$handle.api);
                     return deepGet(val, split);
@@ -713,6 +713,7 @@ export default function FormCreateFactory(config) {
             $form,
             parseFn,
             parseJson,
+            setSafeMode,
             toJson,
             useApp,
             getApi,

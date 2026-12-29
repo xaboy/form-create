@@ -15,8 +15,12 @@ dayjs.extend(quarterOfYear);
 import {upper} from '@form-create/utils/lib/toline';
 import toCase from '@form-create/utils/lib/tocase';
 
-export {parseJson, parseFn, toJson} from '@form-create/utils/lib/json';
+export {parseJson, parseFn, toJson, setSafeMode, isSafeMode} from '@form-create/utils/lib/json';
 export {dayjs};
+
+export function formParseOpt(options) {
+    return options && options.safe ? {safe: true} : undefined;
+}
 
 export function enumerable(value, writable) {
     return {
